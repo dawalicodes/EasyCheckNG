@@ -2,6 +2,7 @@ package com.dawalisoftwares.easycheck
 
 import android.content.ClipData
 import android.content.ClipDescription
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -11,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -30,6 +32,11 @@ class EditQuickActionsActivity : AppCompatActivity() {
     private val allItems = ArrayList<ItemEntity>()
     private lateinit var choiceAdapter: AvailableItemsAdapter
 
+    private fun isNightMode(): Boolean {
+        val nightModeFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return nightModeFlags == Configuration.UI_MODE_NIGHT_YES
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEditQuickActionsBinding.inflate(layoutInflater)
@@ -40,7 +47,7 @@ class EditQuickActionsActivity : AppCompatActivity() {
         setupRecyclerView()
         setupSlotListeners()
 
-        binding.btnBack.setOnClickListener {
+        binding.topAppBar.setNavigationOnClickListener {
             finish()
         }
 
@@ -102,16 +109,28 @@ class EditQuickActionsActivity : AppCompatActivity() {
             ItemQuickActionsBinding.bind(binding.slot4.root)
         )
 
+        val isNight = isNightMode()
+
         for (i in 0 until 4) {
             val slotBinding = slotBindings[i]
             val item = selectedSlots[i]
 
-            val (cardColor, iconBackground, iconTint, strokeColor) = when (i) {
-                0 -> listOf("#FFFAEB", "#F0ECFF", "#6741D9", "#F7EED7").map { it.toColorInt() }
-                1 -> listOf("#EFF6FF", "#F0ECFF", "#6741D9", "#DCEBFF").map { it.toColorInt() }
-                2 -> listOf("#EDF9F2", "#F0ECFF", "#6741D9", "#DDF3E6").map { it.toColorInt() }
-                3 -> listOf("#F5F1FF", "#F0ECFF", "#6741D9", "#EAE2FF").map { it.toColorInt() }
-                else -> listOf(Color.WHITE, "#F0ECFF".toColorInt(), "#6741D9".toColorInt(), "#EAEAF2".toColorInt())
+            val (cardColor, iconBackground, iconTint, strokeColor) = if (isNight) {
+                when (i) {
+                    0 -> listOf("#2A2415", "#3D3018", "#FFC107", "#42361E").map { it.toColorInt() }
+                    1 -> listOf("#182438", "#1E304D", "#3B82F6", "#243652").map { it.toColorInt() }
+                    2 -> listOf("#172A20", "#1D3A2C", "#10B981", "#224030").map { it.toColorInt() }
+                    3 -> listOf("#241E38", "#332854", "#A855F7", "#362C54").map { it.toColorInt() }
+                    else -> listOf("#1E1E1E".toColorInt(), "#2C2C2C".toColorInt(), "#A855F7".toColorInt(), "#2C2C2C".toColorInt())
+                }
+            } else {
+                when (i) {
+                    0 -> listOf("#FFFAEB", "#F0ECFF", "#6741D9", "#F7EED7").map { it.toColorInt() }
+                    1 -> listOf("#EFF6FF", "#F0ECFF", "#6741D9", "#DCEBFF").map { it.toColorInt() }
+                    2 -> listOf("#EDF9F2", "#F0ECFF", "#6741D9", "#DDF3E6").map { it.toColorInt() }
+                    3 -> listOf("#F5F1FF", "#F0ECFF", "#6741D9", "#EAE2FF").map { it.toColorInt() }
+                    else -> listOf(Color.WHITE, "#F0ECFF".toColorInt(), "#6741D9".toColorInt(), "#EAEAF2".toColorInt())
+                }
             }
 
             if (item != null) {
@@ -128,10 +147,17 @@ class EditQuickActionsActivity : AppCompatActivity() {
                 slotBinding.actionDescription.text = "Drag or tap item to add"
                 slotBinding.actionIcon.setImageResource(R.drawable.ic_add)
 
-                slotBinding.actionCard.setCardBackgroundColor(Color.parseColor("#F8FAFC"))
-                slotBinding.actionCard.strokeColor = Color.parseColor("#E2E8F0")
-                slotBinding.iconHolder.setCardBackgroundColor(Color.parseColor("#F1F5F9"))
-                slotBinding.actionIcon.setColorFilter(Color.parseColor("#94A3B8"))
+                if (isNight) {
+                    slotBinding.actionCard.setCardBackgroundColor(Color.parseColor("#1E1E1E"))
+                    slotBinding.actionCard.strokeColor = Color.parseColor("#2C2C2C")
+                    slotBinding.iconHolder.setCardBackgroundColor(Color.parseColor("#2A2A2A"))
+                    slotBinding.actionIcon.setColorFilter(Color.parseColor("#777777"))
+                } else {
+                    slotBinding.actionCard.setCardBackgroundColor(Color.parseColor("#F8FAFC"))
+                    slotBinding.actionCard.strokeColor = Color.parseColor("#E2E8F0")
+                    slotBinding.iconHolder.setCardBackgroundColor(Color.parseColor("#F1F5F9"))
+                    slotBinding.actionIcon.setColorFilter(Color.parseColor("#94A3B8"))
+                }
             }
         }
     }
@@ -209,6 +235,7 @@ class EditQuickActionsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val item = allItems[position]
+            val isNight = isNightMode()
             with(holder.binding) {
                 actionTitle.text = item.name
                 actionDescription.text = item.description
@@ -220,12 +247,22 @@ class EditQuickActionsActivity : AppCompatActivity() {
                 if (slotIndex != -1) {
                     statusBadge.visibility = View.VISIBLE
                     statusBadge.text = "Slot ${slotIndex + 1}"
-                    choiceCard.strokeColor = Color.parseColor("#5035E8")
-                    choiceCard.setCardBackgroundColor(Color.parseColor("#F5F3FF"))
+                    if (isNight) {
+                        choiceCard.strokeColor = Color.parseColor("#A855F7")
+                        choiceCard.setCardBackgroundColor(Color.parseColor("#2B1D3A"))
+                    } else {
+                        choiceCard.strokeColor = Color.parseColor("#5035E8")
+                        choiceCard.setCardBackgroundColor(Color.parseColor("#F5F3FF"))
+                    }
                 } else {
                     statusBadge.visibility = View.GONE
-                    choiceCard.strokeColor = Color.parseColor("#EAEAF2")
-                    choiceCard.setCardBackgroundColor(Color.WHITE)
+                    if (isNight) {
+                        choiceCard.strokeColor = Color.parseColor("#2C2C2C")
+                        choiceCard.setCardBackgroundColor(Color.parseColor("#1E1E1E"))
+                    } else {
+                        choiceCard.strokeColor = Color.parseColor("#EAEAF2")
+                        choiceCard.setCardBackgroundColor(Color.WHITE)
+                    }
                 }
 
                 root.setOnLongClickListener { v ->

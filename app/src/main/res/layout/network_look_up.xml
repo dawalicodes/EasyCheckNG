@@ -4,11 +4,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginBottom="8dp"
     android:orientation="vertical"
-    android:padding="14dp"
-    android:background="@drawable/bg_reveal_panel">
+    android:padding="10dp"
+    android:background="@color/card_background">
 
     <!-- Network Header with Logo Holder -->
     <LinearLayout
@@ -48,7 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Find a phone network"
-                android:textColor="#292837"
+                android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -57,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Enter a Nigerian phone number to identify its original network."
-                android:textColor="#777784"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
         </LinearLayout>
@@ -84,6 +82,7 @@
             android:inputType="phone"
             android:maxLength="15"
             android:singleLine="true"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -96,7 +95,7 @@
         android:padding="10dp"
         android:background="@drawable/bg_lookup_result"
         android:text="Network result will appear here"
-        android:textColor="#777784"
+        android:textColor="@color/text_primary"
         android:textSize="13sp"
         android:visibility="gone" />
 

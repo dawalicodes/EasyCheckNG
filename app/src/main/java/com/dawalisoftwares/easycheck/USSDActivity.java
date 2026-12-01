@@ -10,6 +10,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.provider.Settings;
 import android.telecom.TelecomManager;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -27,7 +28,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.view.TransformExperimental;
 import androidx.core.content.ContextCompat;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
@@ -61,6 +61,7 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
 
     RecyclerView ussdRecycler;
     USSDAdapter adapter;
+    QuickActionAdapter toolsAdapter;
     Context context;
     private SimCardManager simCardManager;
     private ArrayList<Object> items;
@@ -68,7 +69,8 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
     private int opened = -1;
     private USSDViewModel viewModel;
     private List<Bank> banks;
-    private boolean dataLoaded = false;
+    private View lastOpenedView;
+    private final boolean dataLoaded = false;
 
     ActivityResultLauncher<Void> pickContact = registerForActivityResult(new ActivityResultContracts.PickContact(), result -> {
         {
@@ -120,6 +122,19 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
             });
         }
 
+        View settingsButton = findViewById(R.id.settings_button);
+        if (settingsButton != null) {
+            settingsButton.setOnClickListener(v -> {
+                Intent intent = new Intent(context, SettingsActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        View networkCard = findViewById(R.id.network_card);
+        if (networkCard != null) {
+            networkCard.setOnClickListener(v -> openSimSettings());
+        }
+
         DatabaseViewModel databaseViewModel = new ViewModelProvider(this).get(DatabaseViewModel.class);
         simCardManager = SimCardManager.getInstance(context);
 
@@ -140,8 +155,56 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
         items = new ArrayList<>();
         List<ItemEntity> quickActions = new ArrayList<>(4);
 
-        QuickActionAdapter toolsAdapter = new QuickActionAdapter(context,quickActions, (view, name, description, position) -> {
-            //todo
+        toolsAdapter = new QuickActionAdapter(context,quickActions, (view, name, description, position) -> {
+
+            if (simCardManager.canMakeCall()) {
+
+                List<Sim> sims = simCardManager.getActiveSimCards();
+                if (defaultSim != null) {
+                    switch (name) {
+                        case INFO.LOAD_AIRTIME:
+                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                startActivity(new Intent(context, ScanCardActivity.class));
+                            } else {
+                                if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+                                    showPermissionRationale(new String[]{Manifest.permission.CAMERA}, INFO.CAMERA_REQUEST_CODE, getString(R.string.request_rationale_camera));
+                                } else {
+                                    requestPermissions(new String[]{Manifest.permission.CAMERA}, INFO.CAMERA_REQUEST_CODE);
+                                }
+                            }
+                            break;
+                        case INFO.LOAD_AIRTIME_FROM_BANK:
+                            addAndReAdjust(view, -1, new BankAirtimeReveal(sims,banks));
+                            break;
+                        case INFO.NETWORK_LOOKUP:
+                            addAndReAdjust(view, -1, new NetworkLookUpReveal());
+                            break;
+                        case INFO.PRIVATE_NUMBER:
+                            addAndReAdjust(view, -1, new PrivateNumberReveal(sims, name));
+                            break;
+                        default:
+                            onSimSelected(defaultSim, null, name);
+
+                            break;
+                    }
+
+                } else {
+                    if (INFO.isActivityValid(this)) {
+                        new MaterialAlertDialogBuilder(this).setMessage("No sim cards detected, insert sim and try again").setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialogInterface, int i) {
+                                dialogInterface.cancel();
+                            }
+                        }).create().show();
+                    }
+                }
+            } else {
+                if (shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE) || shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE)) {
+                    showPermissionRationale(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE}, INFO.READ_PHONE_STATE_CALL_PHONE_REQUEST, getString(R.string.request_rationale_one));
+                } else {
+                    requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE}, INFO.READ_PHONE_STATE_CALL_PHONE_REQUEST);
+                }
+            }
         });
 
         toolGridview.setAdapter(toolsAdapter);
@@ -160,16 +223,27 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
         ussdRecycler.setHasFixedSize(false);
 
         // 2. Observe database changes
+        View shimmerLayout = findViewById(R.id.shimmer_layout);
+        View contentLayout = findViewById(R.id.content_layout);
+
         databaseViewModel.getItems().observe(this, itemEntities -> {
             items.clear();
             items.addAll(itemEntities);
             adapter.notifyDataSetChanged();
+            if (itemEntities != null && !itemEntities.isEmpty()) {
+                if (shimmerLayout != null) shimmerLayout.setVisibility(View.GONE);
+                if (contentLayout != null) contentLayout.setVisibility(View.VISIBLE);
+            }
         });
 
         databaseViewModel.getQuickActions().observe(this, quickActionEntities -> {
             quickActions.clear();
             quickActions.addAll(quickActionEntities);
             toolsAdapter.notifyDataSetChanged();
+            if (quickActionEntities != null && !quickActionEntities.isEmpty()) {
+                if (shimmerLayout != null) shimmerLayout.setVisibility(View.GONE);
+                if (contentLayout != null) contentLayout.setVisibility(View.VISIBLE);
+            }
         });
         adapter = new USSDAdapter(items);
         ussdRecycler.addItemDecoration(new USSDItemDecorator());
@@ -211,12 +285,14 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
                     }
 
                 } else {
-                    new MaterialAlertDialogBuilder(this).setMessage("No sim cards detected, insert sim and try again").setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialogInterface, int i) {
-                            dialogInterface.cancel();
-                        }
-                    }).create().show();
+                    if (INFO.isActivityValid(this)) {
+                        new MaterialAlertDialogBuilder(this).setMessage("No sim cards detected, insert sim and try again").setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialogInterface, int i) {
+                                dialogInterface.cancel();
+                            }
+                        }).create().show();
+                    }
                 }
             } else {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE) || shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE)) {
@@ -226,14 +302,14 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
                 }
             }
         });
-
         ussdRecycler.setAdapter(adapter);
 
 
     }
 
     private void showPermissionRationale(String[] permissions, int code, String message) {
-        new MaterialAlertDialogBuilder(context,R.style.USSDTheme).setMessage(message)
+        if (!INFO.isActivityValid(context)) return;
+        new MaterialAlertDialogBuilder(context).setMessage(message)
                 .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestPermissions(permissions, code)).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
     }
 
@@ -271,14 +347,26 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
 
     private void setRevealPosition(int position) {
         opened = position;
+        if (adapter != null) {
+            adapter.setOpenedPosition(position);
+        }
     }
 
     private void addReveal(View view, EasyReveal reveal, int position) {
         items.add(position, reveal);
         adapter.notifyItemInserted(position);
-        MaterialCardView cardView = (MaterialCardView) view;
-        ShapeAppearanceModel cardAppearance = new ShapeAppearanceModel.Builder(cardView.getShapeAppearanceModel()).setBottomRightCorner(CornerFamily.CUT, 0).setBottomLeftCorner(CornerFamily.CUT, 0).build();
-        cardView.setShapeAppearanceModel(cardAppearance);
+        lastOpenedView = view;
+        if (view != null) {
+            if (view instanceof MaterialCardView) {
+                MaterialCardView cardView = (MaterialCardView) view;
+                ShapeAppearanceModel cardAppearance = new ShapeAppearanceModel.Builder(cardView.getShapeAppearanceModel()).setBottomRightCorner(CornerFamily.CUT, 0).setBottomLeftCorner(CornerFamily.CUT, 0).build();
+                cardView.setShapeAppearanceModel(cardAppearance);
+            }
+            View arrowView = view.findViewById(R.id.service_arrow);
+            if (arrowView != null) {
+                arrowView.animate().rotation(90f).setDuration(800).start();
+            }
+        }
 
         if (ussdLayoutManager.findLastCompletelyVisibleItemPosition() < position) {
             ussdRecycler.scrollToPosition(position);
@@ -289,10 +377,28 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
     private void removeReveal(View view, int position) {
         items.remove(position);
         adapter.notifyItemRemoved(position);
-        MaterialCardView cardView = (MaterialCardView) view;
-        ShapeAppearanceModel cardAppearance = new ShapeAppearanceModel.Builder(cardView.getShapeAppearanceModel()).setBottomRightCorner(CornerFamily.ROUNDED, 8).setBottomLeftCorner(CornerFamily.ROUNDED, 8).build();
-        cardView.setShapeAppearanceModel(cardAppearance);
+        View viewToReset = (lastOpenedView != null) ? lastOpenedView : view;
+        if (viewToReset != null) {
+            if (viewToReset instanceof MaterialCardView cardView) {
+                ShapeAppearanceModel cardAppearance = new ShapeAppearanceModel.Builder(cardView.getShapeAppearanceModel()).setBottomRightCorner(CornerFamily.ROUNDED, 8).setBottomLeftCorner(CornerFamily.ROUNDED, 8).build();
+                cardView.setShapeAppearanceModel(cardAppearance);
+            }
+            View arrowView = viewToReset.findViewById(R.id.service_arrow);
+            if (arrowView != null) {
+                arrowView.animate().rotation(0f).setDuration(800).start();
+            }
+        }
+        lastOpenedView = null;
         setRevealPosition(-1);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (ThemeManager.INSTANCE.getHasThemeChanged()) {
+            ThemeManager.INSTANCE.setHasThemeChanged(false);
+            recreate();
+        }
     }
 
     @Override
@@ -336,9 +442,10 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
                     sim.getNetwork().borrowData(sim, bundle);
                     break;
                 case INFO.BANK_SERVICE:
-                    BankServiceBottomSheet bankServiceBottomSheet = new BankServiceBottomSheet(sim,banks);
-                    bankServiceBottomSheet.setStyle(DialogFragment.STYLE_NORMAL, R.style.bottomSheet);
-                    bankServiceBottomSheet.show(getSupportFragmentManager(), "bankService");
+                    if (!isFinishing() && !isDestroyed() && !getSupportFragmentManager().isStateSaved()) {
+                        BankServiceBottomSheet bankServiceBottomSheet = new BankServiceBottomSheet(sim,banks);
+                        bankServiceBottomSheet.show(getSupportFragmentManager(), "bankService");
+                    }
                     break;
                 case INFO.CANCEL_AUTO_RENEW:
                     sim.getNetwork().cancelAutoRenew(sim, bundle);
@@ -367,8 +474,10 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
             }
 
         } else {
-            new MaterialAlertDialogBuilder(context,R.style.USSDTheme).setMessage("This Sim card is not supported")
-                    .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
+            if (INFO.isActivityValid(context)) {
+                new MaterialAlertDialogBuilder(context).setMessage("This Sim card is not supported")
+                        .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
+            }
         }
     }
 
@@ -396,5 +505,29 @@ public class USSDActivity extends AppCompatActivity implements OnSimSelected, On
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.action_bar_menu, menu);
         return true;
+    }
+
+    private void openSimSettings() {
+        Intent intent = new Intent("android.settings.SIM_CARD_SETTINGS");
+        try {
+            startActivity(intent);
+        } catch (Exception e1) {
+            try {
+                Intent intentNetwork = new Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS);
+                startActivity(intentNetwork);
+            } catch (Exception e2) {
+                try {
+                    Intent intentWireless = new Intent(Settings.ACTION_WIRELESS_SETTINGS);
+                    startActivity(intentWireless);
+                } catch (Exception e3) {
+                    try {
+                        Intent intentSettings = new Intent(Settings.ACTION_SETTINGS);
+                        startActivity(intentSettings);
+                    } catch (Exception e4) {
+                        Toast.makeText(context, "Unable to open SIM settings", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        }
     }
 }

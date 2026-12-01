@@ -36,6 +36,7 @@ public class Airtel implements Network {
 
     @Override
     public void checkPhoneNumber(Sim sim, Bundle bundle) {
+        if (!INFO.isActivityValid(context)) return;
         new MaterialAlertDialogBuilder(context).setMessage("First select \"Manage my account\" then select \"My Number\"")
                 .setTitle("Tips")
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
@@ -53,7 +54,7 @@ public class Airtel implements Network {
 
     @Override
     public void checkTariffPlan(Sim sim, Bundle bundle) {
-
+        if (!INFO.isActivityValid(context)) return;
         new MaterialAlertDialogBuilder(context).setMessage("First select \"Manage My Account\" then select \"My Tariff Plan\"")
                 .setTitle("Tips")
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {

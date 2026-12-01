@@ -4,8 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F7F7FA">
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,67 +14,162 @@
         android:paddingHorizontal="4dp"
         android:paddingBottom="24dp">
 
+        <!-- Shimmer Skeleton Loading View -->
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmer_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="visible"
+            app:shimmer_auto_start="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="15dp"
+                    android:orientation="vertical">
+
+                    <!-- Shimmer Quick Actions Header -->
+                    <View
+                        android:layout_width="120dp"
+                        android:layout_height="20dp"
+                        android:layout_marginTop="26dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="@color/divider_color" />
+
+                    <!-- Shimmer 2x2 Grid -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <include
+                            layout="@layout/item_shimmer_quick_action"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            layout="@layout/item_shimmer_quick_action"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <include
+                            layout="@layout/item_shimmer_quick_action"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            layout="@layout/item_shimmer_quick_action"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Shimmer Services List -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical">
+
+                    <include layout="@layout/item_shimmer_service" />
+                    <include layout="@layout/item_shimmer_service" />
+                    <include layout="@layout/item_shimmer_service" />
+                    <include layout="@layout/item_shimmer_service" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
+        <!-- Main Content Area -->
         <LinearLayout
-            android:layout_marginHorizontal="15dp"
+            android:id="@+id/content_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-        <!-- Quick Actions heading -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="26dp">
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tools_text"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_marginHorizontal="15dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Quick Actions"
-                android:textColor="#17172B"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:orientation="vertical">
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/edit_actions"
-                android:layout_width="wrap_content"
+                <!-- Quick Actions heading -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tools_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Quick Actions"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/edit_actions"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Edit"
+                        android:textColor="#5035E8"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:padding="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <!-- Quick Actions grid -->
+                <GridView
+                    android:id="@+id/tool_grid_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="290dp"
+                    android:layout_marginTop="12dp"
+                    android:numColumns="2"
+                    android:horizontalSpacing="6dp"
+                    android:verticalSpacing="8dp"
+                    android:stretchMode="columnWidth"
+                    android:gravity="center"
+                    android:scrollbars="none" />
+            </LinearLayout>
+
+            <!-- Existing USSD content -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/ussd_recycler_view"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Edit"
-                android:textColor="#5035E8"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:padding="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:background="@android:color/transparent"
+                android:nestedScrollingEnabled="false" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- Quick Actions grid -->
-        <GridView
-            android:id="@+id/tool_grid_view"
-            android:layout_width="match_parent"
-            android:layout_height="290dp"
-            android:layout_marginTop="12dp"
-            android:numColumns="2"
-            android:horizontalSpacing="6dp"
-            android:verticalSpacing="8dp"
-            android:stretchMode="columnWidth"
-            android:gravity="center"
-            android:scrollbars="none" />
         </LinearLayout>
-        <!-- Existing USSD content -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/ussd_recycler_view"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            android:nestedScrollingEnabled="false" />
 
     </LinearLayout>
 

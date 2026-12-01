@@ -1,27 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="bottom"
-    android:background="@android:color/transparent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@color/card_background"
+    android:paddingTop="12dp"
+    android:paddingBottom="24dp"
+    android:paddingHorizontal="16dp">
 
-    <androidx.cardview.widget.CardView
-        style="@style/bottomCardViewBank"
+    <!-- Drag Handle Bar -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@color/divider_color" />
+
+    <!-- Sheet Header Title -->
+    <TextView
+        android:id="@+id/bottom_sheet_title"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="@dimen/spacing_middle"
-        app:cardCornerRadius="@dimen/spacing_middle"
-        app:cardElevation="8.0dip">
-        <GridView
-            android:layout_margin="@dimen/spacing_large"
-            android:verticalSpacing="@dimen/spacing_large"
-            android:horizontalSpacing="@dimen/spacing_large"
-            android:id="@+id/bank_grid_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/transparent"
-            android:numColumns="3" />
-    </androidx.cardview.widget.CardView>
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:text="Select Bank"
+        android:textColor="@color/text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Bank Grid -->
+    <GridView
+        android:id="@+id/bank_grid_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:numColumns="3"
+        android:horizontalSpacing="10dp"
+        android:verticalSpacing="10dp"
+        android:stretchMode="columnWidth"
+        android:gravity="center"
+        android:scrollbars="none" />
+
 </LinearLayout>

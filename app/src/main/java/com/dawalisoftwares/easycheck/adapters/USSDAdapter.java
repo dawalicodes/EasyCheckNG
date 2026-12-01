@@ -27,6 +27,12 @@ public class USSDAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public List<Object> items;
     private ItemClickListener itemClickListener;
+    private int openedPosition = -1;
+
+    public void setOpenedPosition(int position) {
+        this.openedPosition = position;
+    }
+
     public USSDAdapter(ArrayList<Object> items) {
         this.items = items;
     }
@@ -69,6 +75,13 @@ public class USSDAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             }else {
                 ussdViewHolder.binding.serviceBadge.setVisibility(View.GONE);
             }
+
+            if (ussdViewHolder.getBindingAdapterPosition() == openedPosition - 1) {
+                ussdViewHolder.binding.serviceArrow.setRotation(90f);
+            } else {
+                ussdViewHolder.binding.serviceArrow.setRotation(0f);
+            }
+
             ussdViewHolder.binding.serviceHolder.setOnClickListener(view -> itemClickListener.onItemClickListener(ussdViewHolder.binding.serviceHolder, item.getName(),item.getDescription(),ussdViewHolder.getBindingAdapterPosition()));
 
 

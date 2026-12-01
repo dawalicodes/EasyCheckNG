@@ -254,9 +254,10 @@ class ScanCardActivity : AppCompatActivity() {
     }
 
     private fun rechargeNow(pin: String) {
+        if (!INFO.isActivityValid(context)) return
         dismissAnalyze()
         val view: View = layoutInflater.inflate(R.layout.recharge_select_sim,LinearLayout(context),false)
-        val listView: ListView = view.findViewById(R.id.recharge_select_sim_list_view);
+        val listView: ListView = view.findViewById(R.id.recharge_select_sim_list_view)
         val adapter = RechargeCardSelectSimAdapter(context,R.layout.recharge_select_sim_face,sims)
         listView.adapter = adapter
         val dialog =  MaterialAlertDialogBuilder(context,R.style.Theme_EasyCheck).create()
@@ -266,18 +267,21 @@ class ScanCardActivity : AppCompatActivity() {
                 sim.network!!.loadAirtime(sim,pin)
                 dialog.cancel()
                 finish()
-            }else {
+            } else {
                 dialog.dismiss()
-                MaterialAlertDialogBuilder(context,R.style.USSDTheme).setTitle("Ops").setMessage("This sim is not yet supported")
-                    .setPositiveButton(android.R.string.ok) { d, _ ->
-                        d.cancel()
-                        finish()
-                    }.create().show()
+                if (INFO.isActivityValid(context)) {
+                    MaterialAlertDialogBuilder(context).setTitle("Ops").setMessage("This sim is not yet supported")
+                        .setPositiveButton(android.R.string.ok) { d, _ ->
+                            d.cancel()
+                            finish()
+                        }.create().show()
+                }
             }
-            dialog.cancel()
         }
         dialog.setView(view)
-        dialog.show()
+        if (INFO.isActivityValid(context)) {
+            dialog.show()
+        }
         dialog.setOnCancelListener {
             dismissAnalyze()
             bindPreview(cameraProvider) }

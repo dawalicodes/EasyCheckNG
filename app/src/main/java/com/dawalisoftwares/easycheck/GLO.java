@@ -38,6 +38,7 @@ public class GLO implements Network {
 
     @Override
     public void checkPhoneNumber(Sim sim, Bundle bundle) {
+        if (!INFO.isActivityValid(context)) return;
         new MaterialAlertDialogBuilder(context).setMessage(context.getResources().getString(R.string.glo_check_number_tip))
                 .setTitle("Tips")
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
@@ -101,7 +102,7 @@ public class GLO implements Network {
 
     @Override
     public void cancelAutoRenew(Sim sim, Bundle bundle) {
-
+        if (!INFO.isActivityValid(context)) return;
         new MaterialAlertDialogBuilder(context).setMessage("Send \"CANCEL\" to 127")
                 .setTitle("Tips")
                 .setPositiveButton("send", new DialogInterface.OnClickListener() {

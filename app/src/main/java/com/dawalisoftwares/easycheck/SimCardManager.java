@@ -21,7 +21,7 @@ public class SimCardManager {
     private static SimCardManager simCardManager = null;
     private final TelephonyManager telephonyManager;
     private final SubscriptionManager subscriptionManager;
-    private final Context context;
+    private Context context;
 
     private SimCardManager(Context context) {
         subscriptionManager = context.getSystemService(SubscriptionManager.class);
@@ -33,17 +33,20 @@ public class SimCardManager {
         int defaultSubId = SubscriptionManager.getDefaultSubscriptionId();
         if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
             if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-
-                if (ActivityCompat.shouldShowRequestPermissionRationale(getActivity(),Manifest.permission.READ_PHONE_STATE)){
-                    new MaterialAlertDialogBuilder(getContext()).setMessage(R.string.request_rationale_one)
-                            .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE})).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
-                }else {
+                Activity activity = getActivity();
+                if (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_PHONE_STATE)) {
+                    if (INFO.isActivityValid(getContext())) {
+                        new MaterialAlertDialogBuilder(getContext()).setMessage(R.string.request_rationale_one)
+                                .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE})).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
+                    }
+                } else {
                     requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE});
                 }
                 return null;
             }
             SubscriptionInfo defaultSubscriptionInfo = subscriptionManager.getActiveSubscriptionInfo(defaultSubId);
-           return getSim(defaultSubscriptionInfo.getSimSlotIndex());
+            if (defaultSubscriptionInfo == null) return null;
+            return getSim(defaultSubscriptionInfo.getSimSlotIndex());
         }
 
         return null;
@@ -52,6 +55,8 @@ public class SimCardManager {
     public static SimCardManager getInstance(Context context) {
         if (simCardManager == null) {
             simCardManager = new SimCardManager(context);
+        } else {
+            simCardManager.context = context;
         }
         return simCardManager;
     }
@@ -82,11 +87,14 @@ public class SimCardManager {
     }
 
     private Activity getActivity(){
-        return (Activity) getContext();
+        return INFO.getActivity(getContext());
     }
 
     private void requestPermissions(String[] permissions){
-        ActivityCompat.requestPermissions(getActivity(),permissions, INFO.READ_PHONE_STATE_REQUEST);
+        Activity activity = getActivity();
+        if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+            ActivityCompat.requestPermissions(activity, permissions, INFO.READ_PHONE_STATE_REQUEST);
+        }
     }
 
     private boolean hasPermissionTo(String permission){
@@ -102,10 +110,13 @@ public class SimCardManager {
         Sim sim = null;
         if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
 
-            if (ActivityCompat.shouldShowRequestPermissionRationale(getActivity(),Manifest.permission.READ_PHONE_STATE)){
-                new MaterialAlertDialogBuilder(getContext()).setMessage(R.string.request_rationale_one)
-                        .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE})).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
-            }else {
+            Activity activity = getActivity();
+            if (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_PHONE_STATE)) {
+                if (INFO.isActivityValid(getContext())) {
+                    new MaterialAlertDialogBuilder(getContext()).setMessage(R.string.request_rationale_one)
+                            .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE})).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> dialogInterface.cancel()).create().show();
+                }
+            } else {
                 requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE});
             }
             return null;

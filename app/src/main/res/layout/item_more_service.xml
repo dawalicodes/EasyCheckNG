@@ -5,8 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:id="@+id/service_holder"
-    app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    app:cardBackgroundColor="@color/card_background">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -50,7 +49,7 @@
             android:layout_marginStart="12dp"
             android:text="Network Lookup"
             android:layout_marginBottom="@dimen/spacing_small"
-            android:textColor="#171936"
+            android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:ellipsize="end"
@@ -92,7 +91,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="Check a phone number network"
-            android:textColor="#737A99"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             app:layout_constraintStart_toEndOf="@id/service_icon_holder"
             app:layout_constraintEnd_toStartOf="@id/service_arrow"
@@ -107,7 +106,7 @@
             android:src="@drawable/ic_chevron_right"
             android:scaleType="fitCenter"
             android:contentDescription="Open service"
-            app:tint="#7783AD"
+            app:tint="@color/text_secondary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />

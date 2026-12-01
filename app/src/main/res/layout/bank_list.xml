@@ -27,7 +27,7 @@
         android:layout_marginStart="12dp"
         android:maxLines="1"
         android:ellipsize="end"
-        android:textColor="#171936"
+        android:textColor="@color/text_primary"
         android:textSize="14sp"
         android:textStyle="bold"
         android:text="@string/bank_name" />

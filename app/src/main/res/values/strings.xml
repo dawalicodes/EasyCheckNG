@@ -136,4 +136,12 @@ Easy Check 1.2 Bug fixes"</string>
     <string name="airtime_balance">Airtime Balance</string>
     <string name="check_your_remaining_airtime">Check your remaining airtime</string>
     <string name="easy_check">Easy Check</string>
+
+    <!-- Settings & Theme Strings -->
+    <string name="settings_title">Settings</string>
+    <string name="theme_setting_title">App Theme</string>
+    <string name="theme_setting_subtitle">Choose how Easy Check looks to you</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System Default</string>
 </resources>

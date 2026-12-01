@@ -10,7 +10,9 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/sim_card_background"
+    app:strokeColor="@color/divider_color"
+    app:strokeWidth="1dp"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp">
 
@@ -47,7 +49,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MTN"
-            android:textColor="#171727"
+            android:textColor="@color/text_primary"
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintTop_toBottomOf="@id/sim_logo_holder"

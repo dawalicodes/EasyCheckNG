@@ -42,5 +42,19 @@ public class INFO {
     public static final int READ_PHONE_STATE_CALL_PHONE_REQUEST = 93;
     public static final int READ_CONTACT_REQUEST = 973;
 
+    public static android.app.Activity getActivity(android.content.Context context) {
+        android.content.Context ctx = context;
+        while (ctx instanceof android.content.ContextWrapper) {
+            if (ctx instanceof android.app.Activity) {
+                return (android.app.Activity) ctx;
+            }
+            ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+        }
+        return null;
+    }
 
+    public static boolean isActivityValid(android.content.Context context) {
+        android.app.Activity activity = getActivity(context);
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
+    }
 }

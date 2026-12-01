@@ -30,8 +30,10 @@ class BankServiceBottomSheet(val sim: Sim, val banks: List<Bank>) : BottomSheetD
                     sim.network!!.placeCall(sim, Uri.fromParts("tel",bank.getCode(),null))
                     dismissNow()
                 } else {
-                    MaterialAlertDialogBuilder(gridview.context).setTitle("Ops").setMessage("This mobile network is not supported")
-                        .setPositiveButton(android.R.string.ok) { d, _,  -> d.cancel()}.create().show()
+                    if (com.dawalisoftwares.easycheck.INFO.isActivityValid(gridview.context)) {
+                        MaterialAlertDialogBuilder(gridview.context).setTitle("Ops").setMessage("This mobile network is not supported")
+                            .setPositiveButton(android.R.string.ok) { d, _,  -> d.cancel()}.create().show()
+                    }
                 }
             }
 
