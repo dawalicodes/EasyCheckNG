@@ -3,64 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/preview_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
 
+    <!-- Camera Preview -->
     <androidx.camera.view.PreviewView
         android:id="@+id/camera_preview"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <ImageView
-        android:id="@+id/image_box"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:src="@drawable/scan_frame"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/white" />
-
-    <ImageView
-        android:id="@+id/lens_scan"
-        android:layout_width="20.0dip"
-        android:layout_height="0.0dip"
-        android:src="@drawable/scan_lens"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/image_box"
-        app:layout_constraintLeft_toLeftOf="@id/image_box"
-        app:layout_constraintTop_toTopOf="@id/image_box"
-        app:tint="@color/light_green_400" />
-
-    <ImageView
-        android:id="@+id/analyze_indicator"
-        android:layout_width="@dimen/spacing_xmlarge"
-        android:layout_height="@dimen/spacing_xmlarge"
-        android:layout_margin="@dimen/spacing_medium"
-        android:src="@drawable/ic_baseline_camera_24"
-        android:visibility="gone"
-        app:layout_constraintLeft_toLeftOf="@id/image_box"
-        app:layout_constraintTop_toBottomOf="@id/image_box"
-        app:tint="#ff6ecdec" />
-
-    <TextView
-        android:id="@+id/analyze_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/analyzing"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="#ff6ecdec"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/analyze_indicator"
-        app:layout_constraintLeft_toRightOf="@id/analyze_indicator"
-        app:layout_constraintTop_toTopOf="@id/analyze_indicator" />
-
+    <!-- Darkened Vignette Overlay around Scan Box -->
     <View
         android:id="@id/left"
         android:layout_width="0.0dip"
         android:layout_height="0.0dip"
-        android:alpha="0.4"
+        android:alpha="0.6"
         android:background="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -71,7 +28,7 @@
         android:id="@id/top"
         android:layout_width="0.0dip"
         android:layout_height="0.0dip"
-        android:alpha="0.4"
+        android:alpha="0.6"
         android:background="@color/black"
         app:layout_constraintBottom_toTopOf="@id/image_box"
         app:layout_constraintLeft_toRightOf="@id/left"
@@ -82,7 +39,7 @@
         android:id="@id/right"
         android:layout_width="0.0dip"
         android:layout_height="0.0dip"
-        android:alpha="0.4"
+        android:alpha="0.6"
         android:background="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toRightOf="@id/image_box"
@@ -92,37 +49,156 @@
     <View
         android:layout_width="0.0dip"
         android:layout_height="0.0dip"
-        android:alpha="0.4"
+        android:alpha="0.6"
         android:background="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toRightOf="@id/left"
         app:layout_constraintRight_toLeftOf="@id/right"
         app:layout_constraintTop_toBottomOf="@id/image_box" />
 
+    <!-- Center Scan Frame Target Box -->
+    <ImageView
+        android:id="@+id/image_box"
+        android:layout_width="0dp"
+        android:layout_height="200dp"
+        android:layout_marginHorizontal="24dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/scan_frame"
+        android:contentDescription="Scan target frame"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/white" />
+
+    <!-- Animated Scanning Beam / Laser Line -->
+    <View
+        android:id="@+id/lens_scan"
+        android:layout_width="0dp"
+        android:layout_height="3dp"
+        android:layout_marginHorizontal="28dp"
+        android:background="#10B981"
+        android:elevation="4dp"
+        app:layout_constraintLeft_toLeftOf="@id/image_box"
+        app:layout_constraintRight_toRightOf="@id/image_box"
+        app:layout_constraintTop_toTopOf="@id/image_box" />
+
+    <!-- Top Header Bar -->
+    <ImageButton
+        android:id="@+id/btn_back"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_service_badge"
+        android:backgroundTint="#99000000"
+        android:contentDescription="Back"
+        android:src="@drawable/ic_back_arrow"
+        app:tint="@color/white"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Scan Recharge Card"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="2"
+        android:shadowRadius="4"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back"
+        app:layout_constraintEnd_toStartOf="@id/toggle_group"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
+
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/toggle_group"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/spacing_mlarge"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_marginEnd="16dp"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back"
+        app:layout_constraintTop_toTopOf="@id/btn_back"
+        app:layout_constraintRight_toRightOf="parent">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/toggle_button"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:theme="@style/Theme.Material3.DayNight"
+            android:layout_height="44dp"
+            android:backgroundTint="#99000000"
+            android:text="Flash"
+            android:textColor="@color/white"
+            android:textSize="12sp"
             app:icon="@drawable/ic_baseline_flashlight_on_24"
-            app:strokeWidth="1.0dip" />
+            app:iconTint="@color/white"
+            app:strokeColor="#4DFFFFFF"
+            app:strokeWidth="1dp"
+            app:cornerRadius="22dp" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <Button
-        android:id="@+id/load"
+    <!-- Instruction / Scanning Status Badge -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_service_badge"
+        android:backgroundTint="#CC000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintBottom_toTopOf="@id/image_box"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:id="@+id/analyze_indicator"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ic_baseline_camera_24"
+            android:contentDescription="Indicator"
+            android:visibility="gone"
+            app:tint="#6ECDEC" />
+
+        <TextView
+            android:id="@+id/analyze_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Align PIN inside frame..."
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+    <!-- Bottom Action Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/load"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="36dp"
         android:text="@string/recharge"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:icon="@drawable/baseline_bolt_24"
+        app:iconGravity="textStart"
+        app:iconTint="@color/white"
+        app:backgroundTint="#4934D8"
+        app:cornerRadius="28dp"
+        app:elevation="6dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

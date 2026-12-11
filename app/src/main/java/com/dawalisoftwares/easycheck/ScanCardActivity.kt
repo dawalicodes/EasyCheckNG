@@ -67,6 +67,12 @@ class ScanCardActivity : AppCompatActivity() {
     private lateinit var rotation: Animation
     private lateinit var blink: Animation
     private lateinit var recharge: Button
+    private val backgroundExecutor = Executors.newSingleThreadExecutor()
+
+    override fun onDestroy() {
+        super.onDestroy()
+        backgroundExecutor.shutdown()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,9 +86,11 @@ class ScanCardActivity : AppCompatActivity() {
         analyzeIdicator = findViewById(R.id.analyze_indicator)
         context = this@ScanCardActivity
         recharge = findViewById(R.id.load)
+        findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
         blink = AnimationUtils.loadAnimation(context,R.anim.blink)
         rotation = AnimationUtils.loadAnimation(context,R.anim.rotation)
         sims = SimCardManager.getInstance(context).activeSimCards
+        startScanAnimation()
 
 //        preveiwView.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         imageAnalysis =
@@ -107,50 +115,67 @@ class ScanCardActivity : AppCompatActivity() {
                     InputImage.fromBitmap(croppedImage, imageProxy.imageInfo.rotationDegrees)
                 recognizer.process(inputImage).addOnSuccessListener { text ->
                     val pin: String? = getPin(text.textBlocks)
-                    if (!pin.isNullOrBlank()){
-                        showAnalyze()
-                        if (pin == lastPin) {
-                            count++
+                    runOnUiThread {
+                        if (!pin.isNullOrBlank()){
+                            showAnalyze()
+                            if (pin == lastPin) {
+                                count++
+                            }else {
+                                count = 0
+                            }
+                            lastPin = pin
+                            if (count >= 3) {
+                                cameraProvider.unbindAll()
+                                dismissAnalyze()
+                                rechargeNow(pin)
+                            }
                         }else {
-                            count = 0
-                        }
-                        lastPin = pin
-                        if (count >= 3) {
-                            cameraProvider.unbindAll()
+                            isAnalyzing = false
                             dismissAnalyze()
-                            rechargeNow(pin)
                         }
-                    }else {
-                        isAnalyzing = false
-                        dismissAnalyze()
                     }
                 }.addOnCompleteListener { imageProxy.close() }
+            } else {
+                imageProxy.close()
             }
 
         }
-        imageAnalysis.setAnalyzer(ContextCompat.getMainExecutor(this), analysis)
+        imageAnalysis.setAnalyzer(backgroundExecutor, analysis)
 
         capture = ImageCapture.Builder().setFlashMode(FLASH_MODE_AUTO).build()
 
         recharge.setOnClickListener {
-            showAnalyze()
-            capture.takePicture(Executors.newSingleThreadExecutor(),object : ImageCapture.OnImageCapturedCallback() {
+            runOnUiThread { showAnalyze() }
+            capture.takePicture(backgroundExecutor,object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
                     super.onCaptureSuccess(image)
-                    dismissAnalyze()
+                    runOnUiThread { dismissAnalyze() }
                     if (image.image != null) {
                         val inputImage: InputImage =
                             InputImage.fromMediaImage(image.image!!,image.imageInfo.rotationDegrees)
-                        recognizer.process(inputImage).addOnSuccessListener { text ->
-                            val pin: String? = getPin(text.textBlocks)
-                            if (!pin.isNullOrBlank()){
-                                rechargeNow(pin)
-                            }else {
-                                Toast.makeText(context,"Failed to detect pin",Toast.LENGTH_SHORT).show()
+                        recognizer.process(inputImage)
+                            .addOnSuccessListener { text ->
+                                val pin: String? = getPin(text.textBlocks)
+                                runOnUiThread {
+                                    if (!pin.isNullOrBlank()){
+                                        rechargeNow(pin)
+                                    }else {
+                                        Toast.makeText(context,"Failed to detect pin",Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                             }
-                        }.addOnCompleteListener { image.close() }
+                            .addOnCompleteListener { image.close() }
+                    } else {
+                        image.close()
                     }
+                }
 
+                override fun onError(exception: ImageCaptureException) {
+                    super.onError(exception)
+                    runOnUiThread {
+                        dismissAnalyze()
+                        Toast.makeText(context, "Capture failed: ${exception.message}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             })
         }
@@ -285,6 +310,20 @@ class ScanCardActivity : AppCompatActivity() {
         dialog.setOnCancelListener {
             dismissAnalyze()
             bindPreview(cameraProvider) }
+    }
+
+    private fun startScanAnimation() {
+        val lensScan = findViewById<View>(R.id.lens_scan)
+        val imageBox = findViewById<View>(R.id.image_box)
+        lensScan?.post {
+            val height = imageBox.height.toFloat() - 10f
+            val animator = android.animation.ObjectAnimator.ofFloat(lensScan, "translationY", 0f, height).apply {
+                duration = 1600
+                repeatCount = android.animation.ObjectAnimator.INFINITE
+                repeatMode = android.animation.ObjectAnimator.REVERSE
+            }
+            animator.start()
+        }
     }
 
     private fun showAnalyze() {
